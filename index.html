@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тест на совместимость для Алисы 💖</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+    body {
+      background: linear-gradient(135deg, #ffd6e7 0%, #ffeef5 50%, #f8c8dc 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #5c3a47;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 3px solid #ffb3d1;
+      border-radius: 30px;
+      box-shadow: 0 15px 35px rgba(255, 105, 165, 0.25);
+      max-width: 500px;
+      width: 100%;
+      padding: 32px 26px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .badge {
+      display: inline-block;
+      background: #ffe0ec;
+      color: #d63377;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+    h1 { color: #d63377; font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+    h2 { color: #b82964; font-size: 20px; font-weight: 700; margin-bottom: 20px; line-height: 1.4; }
+    p { font-size: 16px; line-height: 1.5; margin-bottom: 22px; color: #734b5a; }
+    .btn {
+      background: linear-gradient(135deg, #ff7eb3 0%, #ff4d94 100%);
+      color: white;
+      border: none;
+      border-radius: 22px;
+      padding: 15px 30px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 77, 148, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 77, 148, 0.45); }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      background: #fff5f9;
+      border: 2px solid #ffc2db;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #6b3d50;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .option-btn:hover { background: #ffe3ef; border-color: #ff7eb3; transform: scale(1.01); }
+    .option-btn.correct { background: #d4f7dc; border-color: #52c46b; color: #1e6b30; }
+    .option-btn.wrong { background: #ffd6de; border-color: #ff5c7c; color: #9e1c36; }
+    .progress-bar {
+      width: 100%; height: 10px; background: #ffe0ec; border-radius: 10px; margin-bottom: 20px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: #ff5c9d; width: 0%; transition: width 0.3s ease; }
+    .score-circle {
+      width: 130px; height: 130px; border-radius: 50%;
+      background: linear-gradient(135deg, #ff85b8, #ff4791);
+      color: white; display: flex; justify-content: center; align-items: center;
+      font-size: 36px; font-weight: 800; margin: 15px auto 20px;
+      box-shadow: 0 10px 25px rgba(255, 71, 145, 0.4);
+    }
+    .hidden { display: none; }
+    .hearts { font-size: 24px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="start-screen">
+      <div class="hearts">🎀 ✨ 💖 ✨ 🎀</div>
+      <div class="badge">SPECIAL FOR BESTIE</div>
+      <h1>Привет, Алиса! 🌸</h1>
+      <p>Я подготовила для тебя секретный тест от <b>Котлетки</b>. Давай проверим, насколько хорошо ты меня знаешь и какой у нас процент совместимости как у лучших подруг!</p>
+      <button class="btn" onclick="startQuiz()">Начать тест 💕</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <div class="badge" id="q-counter">Вопрос 1 из 10</div>
+      <h2 id="question-text"></h2>
+      <div class="options" id="options-box"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+      <div class="hearts">🏆 💖 🌸 💖 🏆</div>
+      <div class="badge">РЕЗУЛЬТАТ ТЕСТА</div>
+      <h1>Наша совместимость:</h1>
+      <div class="score-circle" id="score-percent">0%</div>
+      <p id="result-message"></p>
+      <button class="btn" onclick="restartQuiz()">Пройти ещё раз 🔄</button>
+    </div>
+  </div>
+  <script>
+    const questions = [
+      {
+        q: "1. Как звучит моё легендарное прозвище? 🎀",
+        options: ["Пельмешка", "Котлетка", "Булочка", "Пончик"],
+        correct: 1
+      },
+      {
+        q: "2. Какой мой самый любимый цвет? 💚",
+        options: ["Нежно-розовый", "Лавандовый", "Зелёный", "Чёрный"],
+        correct: 2
+      },
+      {
+        q: "3. Моя идеальная еда мечты — это... 🍣",
+        options: ["Пицца Пепперони", "Суши и бургер", "Паста Карбонара", "Рамен и моти"],
+        correct: 1
+      },
+      {
+        q: "4. Идеальный вечер пятницы для меня — это: 🧸",
+        options: ["Шумная тусовка до утра", "Шопинг в торговом центре", "Остаться дома под тёплым пледом", "Ночная прогулка по центру"],
+        correct: 2
+      },
+      {
+        q: "5. Что я могу пересматривать или слушать вечно? ⚡",
+        options: ["Сумерки и Билли Айлиш", "Гарри Поттер и Imagine Dragons", "Очень странные дела и The Weeknd", "Шерлок и Lana Del Rey"],
+        correct: 1
+      },
+      {
+        q: "6. Какой тип людей бесит меня больше всего? 😤",
+        options: ["Те, кто вечно опаздывает", "Люди, которые любят манипулировать", "Слишком громкие хвастуны", "Те, кто долго отвечает на сообщения"],
+        correct: 1
+      },
+      {
+        q: "7. Наше самое запоминающееся совместное воспоминание? ✨",
+        options: ["Первая ночёвка с кучей вкусняшек", "День, когда мы с тобой познакомились", "Наша самая долгая прогулка под дождём", "Когда мы смеялись до слёз без причины"],
+        correct: 1
+      },
+      {
+        q: "8. Какой мой самый странный и скрытый талант? 👀",
+        options: ["Умею шевелить ушами", "Могу круто косить глаза", "Сворачиваю язык в трубочку", "Запоминаю все даты рождения"],
+        correct: 1
+      },
+      {
+        q: "9. Если бы я выиграла миллион, на что бы потратила его в первую очередь? 🌍",
+        options: ["На кругосветное путешествие", "На огромный гардероб", "На защиту природы", "Открыла бы своё уютное кафе"],
+        correct: 2
+      },
+      {
+        q: "10. Моя самая большая фобия и коронная фраза-паразит? 🙊",
+        options: [
+          "Боюсь высоты; фраза: «Ну такое»",
+          "Боюсь темноты; фраза: «Я в шоке»",
+          "Боюсь смерти; фраза: «Про маму было лишнее»",
+          "Боюсь пауков; фраза: «Да ну нафиг»"
+        ],
+        correct: 2
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let locked = false;
+
+    function startQuiz() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      locked = false;
+      const qData = questions[currentQ];
+      document.getElementById('q-counter').innerText = `Вопрос ${currentQ + 1} из ${questions.length}`;
+      document.getElementById('question-text').innerText = qData.q;
+      document.getElementById('progress').style.width = `${((currentQ) / questions.length) * 100}%`;
+
+      const optionsBox = document.getElementById('options-box');
+      optionsBox.innerHTML = '';
+
+      qData.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => selectAnswer(index, btn);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIndex, btnElement) {
+      if (locked) return;
+      locked = true;
+
+      const correctIndex = questions[currentQ].correct;
+      const allButtons = document.querySelectorAll('.option-btn');
+
+      if (selectedIndex === correctIndex) {
+        btnElement.classList.add('correct');
+        score++;
+      } else {
+        btnElement.classList.add('wrong');
+        allButtons[correctIndex].classList.add('correct');
+      }
+
+      setTimeout(() => {
+        currentQ++;
+        if (currentQ < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }, 1000);
+    }
+
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const percent = Math.round((score / questions.length) * 100);
+      document.getElementById('score-percent').innerText = `${percent}%`;
+
+      let msg = "";
+      if (percent === 100) {
+        msg = "Абсолютный рекорд! Ты знаешь Котлетку на все 100%! Официально вручаю тебе Кубок Лучшего Друга 🏆💖";
+      } else if (percent >= 70) {
+        msg = "Вау, невероятный результат! Мы с тобой на одной волне, настоящие соулмейты 💕✨";
+      } else if (percent >= 40) {
+        msg = "Неплохо, но нам срочно нужно устроить вечер под пледом с суши и поболтать обо всём! 🍣🌸";
+      } else {
+        msg = "Так-так, кто-то давно не болтал с Котлеткой по душам! Срочно исправляем это 🙈💗";
+      }
+      document.getElementById('result-message').innerText = msg;
+    }
+
+    function restartQuiz() {
+      currentQ = 0;
+      score = 0;
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
