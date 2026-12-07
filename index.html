@@ -3,357 +3,198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Супер-тест для Алисы 💖</title>
+  <title>Звуки пердежа животных 💨🐾</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
-      background: linear-gradient(135deg, #ffd1e6 0%, #fff0f6 50%, #ffc2dd 100%);
+      background: linear-gradient(135deg, #d4f1ff 0%, #eef9ff 50%, #bde6ff 100%);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 18px;
-      color: #5c3a47;
+      align-items: flex-start;
+      padding: 24px 16px;
+      color: #1e425e;
       overflow-x: hidden;
-      position: relative;
     }
-    .falling-hearts {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 0; overflow: hidden;
-    }
-    .heart-drop {
-      position: absolute; top: -30px; font-size: 20px;
-      animation: fall linear infinite; opacity: 0.75;
-    }
-    @keyframes fall {
-      to { transform: translateY(105vh) rotate(360deg); }
-    }
-    .card {
-      background: rgba(255, 255, 255, 0.95);
-      border: 3px solid #ffadd0;
+    .container {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #8fd3ff;
       border-radius: 32px;
-      box-shadow: 0 18px 40px rgba(255, 92, 157, 0.25);
-      max-width: 520px;
+      box-shadow: 0 18px 40px rgba(34, 139, 214, 0.2);
+      max-width: 600px;
       width: 100%;
-      padding: 30px 24px;
+      padding: 28px 22px;
       text-align: center;
-      position: relative;
-      z-index: 2;
     }
     .badge {
       display: inline-block;
-      background: #ffe0ec;
-      color: #d63377;
+      background: #dff3ff;
+      color: #0b72b9;
       font-weight: 800;
       font-size: 13px;
       padding: 6px 15px;
       border-radius: 20px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    h1 { color: #d63377; font-size: 26px; font-weight: 800; margin-bottom: 12px; }
-    h2 { color: #b82964; font-size: 19px; font-weight: 700; margin-bottom: 20px; line-height: 1.4; }
-    p { font-size: 16px; line-height: 1.5; margin-bottom: 20px; color: #734b5a; font-weight: 600; }
-    .btn {
-      background: linear-gradient(135deg, #ff7eb3 0%, #ff4791 100%);
-      color: white;
-      border: none;
+    h1 { color: #0b72b9; font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+    p { font-size: 15px; color: #476d8a; font-weight: 600; margin-bottom: 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 480px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .animal-card {
+      background: #f2faff;
+      border: 2px solid #a8dcff;
       border-radius: 22px;
-      padding: 15px 28px;
-      font-size: 17px;
-      font-weight: 800;
+      padding: 18px 10px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(255, 71, 145, 0.35);
-      transition: transform 0.2s;
-      width: 100%;
-      margin-top: 8px;
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-secondary {
-      background: #fff0f6; color: #d63377; border: 2px solid #ffb3d1; box-shadow: none;
+    .animal-card:hover {
+      background: #e0f3ff;
+      border-color: #4db5ff;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(56, 163, 235, 0.2);
     }
-    .options { display: flex; flex-direction: column; gap: 11px; }
-    .option-btn {
-      background: #fff5f9;
-      border: 2px solid #ffc2db;
-      border-radius: 18px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #6b3d50;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: left;
+    .animal-card.playing {
+      background: #cbeaff;
+      border-color: #0b72b9;
+      animation: wobble 0.45s ease;
     }
-    .option-btn:hover { background: #ffe3ef; border-color: #ff7eb3; }
-    .option-btn.correct { background: #d4f7dc; border-color: #52c46b; color: #1e6b30; }
-    .option-btn.wrong { background: #ffd6de; border-color: #ff5c7c; color: #9e1c36; animation: shake 0.35s; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
+    @keyframes wobble {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08) rotate(-5deg); }
+      50% { transform: scale(1.05) rotate(5deg); }
+      75% { transform: scale(1.08) rotate(-3deg); }
     }
-    .progress-bar {
-      width: 100%; height: 10px; background: #ffe0ec; border-radius: 10px; margin-bottom: 18px; overflow: hidden;
+    .emoji { font-size: 42px; margin-bottom: 8px; display: block; }
+    .name { font-size: 16px; font-weight: 800; color: #164970; }
+    .sub { font-size: 12px; font-weight: 700; color: #5b87a8; margin-top: 3px; }
+    .cloud {
+      position: fixed;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 999;
+      animation: flyCloud 1s ease-out forwards;
     }
-    .progress-fill { height: 100%; background: #ff5c9d; width: 0%; transition: width 0.3s ease; }
-    .score-circle {
-      width: 125px; height: 125px; border-radius: 50%;
-      background: linear-gradient(135deg, #ff85b8, #ff4791);
-      color: white; display: flex; justify-content: center; align-items: center;
-      font-size: 34px; font-weight: 800; margin: 12px auto 18px;
-      box-shadow: 0 10px 25px rgba(255, 71, 145, 0.4);
+    @keyframes flyCloud {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(-50%, -130px) scale(1.6) rotate(25deg); }
     }
-    .coupon-box {
-      background: #fff5f9; border: 2px dashed #ff7eb3; border-radius: 20px;
-      padding: 15px; margin: 16px 0; font-weight: 800; color: #b82964; font-size: 15px;
-    }
-    .final-btns {
-      display: flex; gap: 15px; justify-content: center; margin-top: 20px; min-height: 60px;
-    }
-    .btn-yes {
-      background: linear-gradient(135deg, #52c46b, #2fa849);
-      color: white; border: none; border-radius: 20px; padding: 14px 36px;
-      font-size: 18px; font-weight: 800; cursor: pointer;
-    }
-    .btn-no {
-      background: #ff5c7c; color: white; border: none; border-radius: 20px;
-      padding: 14px 36px; font-size: 18px; font-weight: 800; cursor: pointer;
-      transition: top 0.15s ease, left 0.15s ease; z-index: 999;
-    }
-    .hidden { display: none; }
-    .hearts-top { font-size: 24px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
-  <div class="falling-hearts" id="hearts-bg"></div>
-
-  <div class="card">
-    <div id="start-screen">
-      <div class="hearts-top">🎀 ✨ 💖 ✨ 🎀</div>
-      <div class="badge">TOP SECRET • ДЛЯ ЛУЧШЕЙ ПОДРУГИ</div>
-      <h1>Привет, Алиса! 🌸</h1>
-      <p><b>Котлетка</b> подготовила для тебя 20 секретных вопросов (включая те, о которых знаем только мы!). Проверим нашу совместимость и откроем сюрприз в конце?</p>
-      <button class="btn" onclick="startQuiz()">Начать супер-тест 💕</button>
-    </div>
-
-    <div id="quiz-screen" class="hidden">
-      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
-      <div class="badge" id="q-counter">Вопрос 1 из 20</div>
-      <h2 id="question-text"></h2>
-      <div class="options" id="options-box"></div>
-    </div>
-
-    <div id="result-screen" class="hidden">
-      <div class="hearts-top">🏆 💖 🌸 💖 🏆</div>
-      <div class="badge">РЕЗУЛЬТАТ ТЕСТА</div>
-      <h1>Наша совместимость:</h1>
-      <div class="score-circle" id="score-percent">0%</div>
-      <p id="result-message"></p>
-      <div class="coupon-box" id="prize-box">🎁 Твой приз от Котлетки: ...</div>
-      <button class="btn btn-secondary" onclick="copyResult()">Скопировать результат для Котлетки 📋</button>
-      <button class="btn" onclick="goToFinalQuestion()">Открыть главный вопрос в конце 👀</button>
-    </div>
-
-    <div id="final-question-screen" class="hidden">
-      <div class="hearts-top">🥺 👉👈 💖</div>
-      <div class="badge">ФИНАЛЬНАЯ ПРОВЕРКА</div>
-      <h1>Ты точно считаешь меня своей лучшей подругой?</h1>
-      <p>Отвечай честно, от этого зависит судьба вселенной! ✨</p>
-      <div class="final-btns">
-        <button class="btn-yes" onclick="sayYes()">Да! 💖</button>
-        <button class="btn-no" id="no-btn" onmouseover="runAway()" onclick="runAway()" ontouchstart="runAway()">Нет 😒</button>
-      </div>
-    </div>
-
-    <div id="love-screen" class="hidden">
-      <div class="hearts-top">🎉 💖 🥂 🌸 🎉</div>
-      <div class="badge">УРААААА!</div>
-      <h1>Вау, как неожиданно! 😍</h1>
-      <p style="font-size: 18px; color: #b82964;">Я тоже считаю тебя самой лучшей подругой на свете! Люблю тебя до луны и обратно 💕✨</p>
-      <button class="btn" onclick="restartQuiz()">Пройти тест ещё раз 🔄</button>
-    </div>
+  <div class="container">
+    <div class="badge">ЭНЦИКЛОПЕДИЯ ПРИРОДЫ 💨</div>
+    <h1>Звуки пердежа животных 🐾</h1>
+    <p>Включи звук на телефоне и нажми на любое животное, чтобы услышать его фирменный залп!</p>
+    <div class="grid" id="animals-grid"></div>
   </div>
-
   <script>
-    const heartsBg = document.getElementById('hearts-bg');
-    const symbols = ['💖', '🌸', '✨', '💕', '🎀'];
-    for (let i = 0; i < 18; i++) {
-      const drop = document.createElement('div');
-      drop.className = 'heart-drop';
-      drop.innerText = symbols[Math.floor(Math.random() * symbols.length)];
-      drop.style.left = Math.random() * 100 + 'vw';
-      drop.style.animationDuration = (Math.random() * 4 + 4) + 's';
-      drop.style.animationDelay = (Math.random() * 5) + 's';
-      heartsBg.appendChild(drop);
-    }
-
-    function launchSalute() {
-      const saluteIcons = ['🎉', '💖', '✨', '🌸', '🥂', '💕'];
-      for (let i = 0; i < 40; i++) {
-        const p = document.createElement('div');
-        p.innerText = saluteIcons[Math.floor(Math.random() * saluteIcons.length)];
-        p.style.position = 'fixed';
-        p.style.left = Math.random() * 100 + 'vw';
-        p.style.top = '-20px';
-        p.style.fontSize = (Math.random() * 16 + 18) + 'px';
-        p.style.zIndex = '9999';
-        p.style.pointerEvents = 'none';
-        p.style.transition = 'transform 2.2s ease-out, opacity 2.2s ease-out';
-        document.body.appendChild(p);
-        setTimeout(() => {
-          p.style.transform = `translateY(${window.innerHeight + 50}px) rotate(${Math.random() * 720}deg)`;
-          p.style.opacity = '0';
-        }, 30);
-        setTimeout(() => p.remove(), 2300);
-      }
-    }
-
-    const questions = [
-      { q: "1. Как звучит моё легендарное прозвище? 🎀", options: ["Пельмешка", "Котлетка", "Булочка", "Пончик"], correct: 1 },
-      { q: "2. Какой мой самый любимый цвет? 💚", options: ["Нежно-розовый", "Лавандовый", "Зелёный", "Чёрный"], correct: 2 },
-      { q: "3. Моя идеальная еда мечты — это... 🍣", options: ["Пицца Пепперони", "Суши и бургер", "Паста Карбонара", "Рамен и моти"], correct: 1 },
-      { q: "4. Идеальный вечер пятницы для меня — это: 🧸", options: ["Шумная тусовка до утра", "Шопинг в торговом центре", "Остаться дома под тёплым пледом", "Ночная прогулка по центру"], correct: 2 },
-      { q: "5. Что я могу пересматривать или слушать вечно? ⚡", options: ["Сумерки и Билли Айлиш", "Гарри Поттер и Imagine Dragons", "Очень странные дела и The Weeknd", "Шерлок и Lana Del Rey"], correct: 1 },
-      { q: "6. Какой тип людей бесит меня больше всего? 😤", options: ["Те, кто вечно опаздывает", "Люди, которые любят манипулировать", "Слишком громкие хвастуны", "Те, кто долго отвечает на сообщения"], correct: 1 },
-      { q: "7. Наше самое запоминающееся совместное воспоминание? ✨", options: ["Первая ночёвка с кучей вкусняшек", "День, когда мы с тобой познакомились", "Наша самая долгая прогулка под дождём", "Когда мы смеялись до слёз без причины"], correct: 1 },
-      { q: "8. Какой мой самый странный и скрытый талант? 👀", options: ["Умею шевелить ушами", "Могу круто косить глаза", "Сворачиваю язык в трубочку", "Запоминаю все даты рождения"], correct: 1 },
-      { q: "9. Если бы я выиграла миллион, на что бы потратила его в первую очередь? 🌍", options: ["На кругосветное путешествие", "На огромный гардероб", "На защиту природы", "Открыла бы своё уютное кафе"], correct: 2 },
-      { q: "10. Моя самая большая фобия и коронная фраза-паразит? 🙊", options: ["Боюсь высоты; фраза: «Ну такое»", "Боюсь темноты; фраза: «Я в шоке»", "Боюсь смерти; фраза: «Про маму было лишнее»", "Боюсь пауков; фраза: «Да ну нафиг»"], correct: 2 },
-      { q: "11. Наш главный локальный мем, с которого нас обеих разрывает? 😂", options: ["«Это фиаско, братан»", "«Очень бульно»", "«Я в моменте»", "«Ну ты и кадр»"], correct: 1 },
-      { q: "12. Что случилось в тот самый нелепый момент, когда мне позвонила мама? 📞", options: ["Я перепутала её с учителем", "Я сказала, что не буду выбирать джинсы по звонку, и все начали ржать", "У меня включилась громкая связь на уроке", "Я случайно сбросила и перезвонила по видео"], correct: 1 },
-      { q: "13. Что я делаю, когда у меня максимально плохое настроение? 🍫", options: ["Ложусь спать на весь день", "Много кушаю", "Убираюсь в комнате", "Слушаю грустные песни в наушниках"], correct: 1 },
-      { q: "14. Самая странная вещь, на которую я залипаю в 3 часа ночи? 🌙", options: ["Рецепты огромных тортов", "Видео с выдавливанием прыщей", "Теории заговора про инопланетян", "Распаковки с маркетплейсов"], correct: 1 },
-      { q: "15. Если бы мы с тобой попали в сериал, кто бы первой влип в неприятности? 🎬", options: ["Точно ты", "Конечно же Я!", "Мы бы обе одновременно", "Никто, мы слишком аккуратные"], correct: 1 },
-      { q: "16. Моя самая дурацкая и смешная покупка в жизни? 🛍️", options: ["Огромная подушка-батон", "Накладные ногти и накладной нос", "Костюм динозавра", "Светящиеся шнурки"], correct: 1 },
-      { q: "17. Мой главный «красный флаг» в характере? 🚩", options: ["Я вечно пропадаю из сети", "У меня нету красных флагов 😎", "Я слишком обидчивая", "Я вечно меняю планы в последний момент"], correct: 1 },
-      { q: "18. Если придётся выбирать: неделя без телефона или неделя без вкусняшек? 🤔", options: ["Неделя без телефона", "Неделя без вкусняшек", "Не выдержу ни то, ни другое", "Сдамся в первый же час"], correct: 1 },
-      { q: "19. Какой звук сразу же напоминает мне о тебе, Алиса? 🎶", options: ["Хит Инстасамки", "Звуки пердежа 💨😂", "Звук уведомления в Телеграме", "Смех миньонов"], correct: 1 },
-      { q: "20. Какой общий бизнес мы бы открыли вдвоём? 💼✨", options: ["Агентство по выбору джинсов по звонку", "Секретный суши-бар с доставкой под плед 🍣", "Салон накладных носов", "Школа выживания для лучших подруг"], correct: 1 }
+    const animals = [
+      { emoji: "🐱", name: "Котик", desc: "Дерзкий и быстрый", freq: 140, endFreq: 80, dur: 0.35, flutter: 28, type: "sawtooth" },
+      { emoji: "🐶", name: "Пёсель", desc: "С хрипотцой", freq: 110, endFreq: 55, dur: 0.55, flutter: 22, type: "sawtooth" },
+      { emoji: "🐘", name: "Слон", desc: "Мощный турбо-бас", freq: 65, endFreq: 28, dur: 1.1, flutter: 14, type: "sawtooth" },
+      { emoji: "🐹", name: "Хомячок", desc: "Микро-писк", freq: 380, endFreq: 240, dur: 0.22, flutter: 45, type: "triangle" },
+      { emoji: "🐷", name: "Хрюшка", desc: "Хрюкающий залп", freq: 125, endFreq: 95, dur: 0.65, flutter: 32, type: "sawtooth" },
+      { emoji: "🦛", name: "Бегемот", desc: "Тяжёлая артиллерия", freq: 55, endFreq: 25, dur: 1.25, flutter: 12, type: "square" },
+      { emoji: "🦫", name: "Капибара", desc: "На полном чилле", freq: 95, endFreq: 65, dur: 0.8, flutter: 18, type: "sawtooth" },
+      { emoji: "🐭", name: "Мышка", desc: "Ультразвуковой пук", freq: 440, endFreq: 310, dur: 0.18, flutter: 50, type: "sine" },
+      { emoji: "🐻", name: "Медведь", desc: "Лесной раскат", freq: 72, endFreq: 35, dur: 0.95, flutter: 16, type: "sawtooth" },
+      { emoji: "🐸", name: "Лягушка", desc: "Болотный бульк", freq: 170, endFreq: 110, dur: 0.4, flutter: 36, type: "square" },
+      { emoji: "🐴", name: "Лошадка", desc: "Фыркающий дрифт", freq: 130, endFreq: 50, dur: 0.85, flutter: 38, type: "sawtooth" },
+      { emoji: "🦖", name: "Динозавр", desc: "Доисторический гром", freq: 50, endFreq: 22, dur: 1.4, flutter: 15, type: "sawtooth" },
+      { emoji: "🐒", name: "Обезьянка", desc: "Хихикающий пук", freq: 210, endFreq: 130, dur: 0.45, flutter: 40, type: "triangle" },
+      { emoji: "🐧", name: "Пингвин", desc: "Ледяной хлопок", freq: 260, endFreq: 150, dur: 0.28, flutter: 42, type: "square" },
+      { emoji: "🦄", name: "Единорог", desc: "Радужный блеск ✨", freq: 320, endFreq: 480, dur: 0.5, flutter: 30, type: "sine" }
     ];
 
-    const prizes = [
-      "Поход за суши или бургерами за счёт Котлетки 🍣🍔",
-      "Ночёвка под пледом с марафоном Гарри Поттера ⚡🧸",
-      "Безлимит на обнимашки и вкусняшки при встрече 💖🍫",
-      "Право выбрать любой фильм на наш следующий вечер 🎬✨"
-    ];
+    let audioCtx = null;
 
-    let currentQ = 0;
-    let score = 0;
-    let locked = false;
-    let finalPercent = 0;
-
-    function startQuiz() {
-      document.getElementById('start-screen').classList.add('hidden');
-      document.getElementById('quiz-screen').classList.remove('hidden');
-      showQuestion();
-    }
-
-    function showQuestion() {
-      locked = false;
-      const qData = questions[currentQ];
-      document.getElementById('q-counter').innerText = `Вопрос ${currentQ + 1} из ${questions.length}`;
-      document.getElementById('question-text').innerText = qData.q;
-      document.getElementById('progress').style.width = `${(currentQ / questions.length) * 100}%`;
-
-      const optionsBox = document.getElementById('options-box');
-      optionsBox.innerHTML = '';
-
-      qData.options.forEach((opt, index) => {
-        const btn = document.createElement('button');
-        btn.className = 'option-btn';
-        btn.innerText = opt;
-        btn.onclick = () => selectAnswer(index, btn);
-        optionsBox.appendChild(btn);
-      });
-    }
-
-    function selectAnswer(selectedIndex, btnElement) {
-      if (locked) return;
-      locked = true;
-
-      const correctIndex = questions[currentQ].correct;
-      const allButtons = document.querySelectorAll('.option-btn');
-
-      if (selectedIndex === correctIndex) {
-        btnElement.classList.add('correct');
-        score++;
-      } else {
-        btnElement.classList.add('wrong');
-        allButtons[correctIndex].classList.add('correct');
+    function playFartSound(animal) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
 
-      setTimeout(() => {
-        currentQ++;
-        if (currentQ < questions.length) {
-          showQuestion();
-        } else {
-          showResult();
-        }
-      }, 950);
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const mainGain = audioCtx.createGain();
+
+      osc.type = animal.type;
+      osc.frequency.setValueAtTime(animal.freq, now);
+      osc.frequency.exponentialRampToValueAtTime(animal.endFreq, now + animal.dur);
+
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(animal.flutter, now);
+      lfoGain.gain.setValueAtTime(animal.freq * 0.45, now);
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(animal.freq * 4, now);
+
+      mainGain.gain.setValueAtTime(0.01, now);
+      mainGain.gain.linearRampToValueAtTime(0.65, now + 0.04);
+      mainGain.gain.exponentialRampToValueAtTime(0.001, now + animal.dur);
+
+      osc.connect(filter);
+      filter.connect(mainGain);
+      mainGain.connect(audioCtx.destination);
+
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + animal.dur + 0.05);
+      lfo.stop(now + animal.dur + 0.05);
     }
 
-    function showResult() {
-      document.getElementById('quiz-screen').classList.add('hidden');
-      document.getElementById('result-screen').classList.remove('hidden');
-
-      finalPercent = Math.round((score / questions.length) * 100);
-      document.getElementById('score-percent').innerText = `${finalPercent}%`;
-
-      let msg = "";
-      if (finalPercent >= 90) {
-        msg = "Абсолютная легенда! Ты знаешь Котлетку лучше, чем она сама себя! Кубок Лучшего Друга твой 🏆💖";
-      } else if (finalPercent >= 65) {
-        msg = "Вау, шикарный результат! Мы с тобой настоящие соулмейты 💕✨";
-      } else {
-        msg = "Очень бульно, но нам срочно нужно устроить вечер под пледом с суши и всё обсудить! 🍣🌸";
-      }
-      document.getElementById('result-message').innerText = msg;
-
-      const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
-      document.getElementById('prize-box').innerText = `🎁 Твой секретный приз: ${randomPrize}`;
-      launchSalute();
+    function spawnCloud(x, y, isUnicorn) {
+      const cloud = document.createElement('div');
+      cloud.className = 'cloud';
+      cloud.innerText = isUnicorn ? '🌈✨' : '💨';
+      cloud.style.left = x + 'px';
+      cloud.style.top = y + 'px';
+      document.body.appendChild(cloud);
+      setTimeout(() => cloud.remove(), 1000);
     }
 
-    function copyResult() {
-      const text = `Котлетка, я прошла твой супер-тест! Наша совместимость: ${finalPercent}% (${score} из 20) 💖🌸`;
-      navigator.clipboard.writeText(text).then(() => {
-        alert("Результат скопирован! Отправляй его Котлетке в чат 💕");
+    const grid = document.getElementById('animals-grid');
+
+    animals.forEach(animal => {
+      const card = document.createElement('div');
+      card.className = 'animal-card';
+      card.innerHTML = `
+        <span class="emoji">${animal.emoji}</span>
+        <div class="name">${animal.name}</div>
+        <div class="sub">${animal.desc}</div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        playFartSound(animal);
+        card.classList.remove('playing');
+        void card.offsetWidth;
+        card.classList.add('playing');
+
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX || (rect.left + rect.width / 2);
+        const y = e.clientY || (rect.top + rect.height / 2);
+        spawnCloud(x, y, animal.name === "Единорог");
       });
-    }
 
-    function goToFinalQuestion() {
-      document.getElementById('result-screen').classList.add('hidden');
-      document.getElementById('final-question-screen').classList.remove('hidden');
-    }
-
-    function runAway() {
-      const noBtn = document.getElementById('no-btn');
-      noBtn.style.position = 'fixed';
-      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
-      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
-      const randomX = Math.max(15, Math.floor(Math.random() * maxX));
-      const randomY = Math.max(15, Math.floor(Math.random() * maxY));
-      noBtn.style.left = randomX + 'px';
-      noBtn.style.top = randomY + 'px';
-    }
-
-    function sayYes() {
-      document.getElementById('final-question-screen').classList.add('hidden');
-      document.getElementById('no-btn').style.display = 'none';
-      document.getElementById('love-screen').classList.remove('hidden');
-      launchSalute();
-    }
-
-    function restartQuiz() {
-      currentQ = 0;
-      score = 0;
-      const noBtn = document.getElementById('no-btn');
-      noBtn.style.position = 'static';
-      noBtn.style.display = 'inline-block';
-      document.getElementById('love-screen').classList.add('hidden');
-      document.getElementById('start-screen').classList.remove('hidden');
-    }
+      grid.appendChild(card);
+    });
   </script>
 </body>
 </html>
