@@ -17,10 +17,10 @@
       overflow-x: hidden;
     }
     .container {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 3px solid #8fd3ff;
       border-radius: 32px;
-      box-shadow: 0 18px 40px rgba(34, 139, 214, 0.2);
+      box-shadow: 0 18px 40px rgba(34, 139, 214, 0.22);
       max-width: 600px;
       width: 100%;
       padding: 28px 22px;
@@ -91,74 +91,164 @@
 </head>
 <body>
   <div class="container">
-    <div class="badge">ЭНЦИКЛОПЕДИЯ ПРИРОДЫ 💨</div>
+    <div class="badge">HD-ЗВУК ПРИРОДЫ 💨</div>
     <h1>Звуки пердежа животных 🐾</h1>
-    <p>Включи звук на телефоне и нажми на любое животное, чтобы услышать его фирменный залп!</p>
+    <p>Включи звук погромче и нажми на любое животное — у каждого свой неповторимый стиль!</p>
     <div class="grid" id="animals-grid"></div>
   </div>
-  <script>
-    const animals = [
-      { emoji: "🐱", name: "Котик", desc: "Дерзкий и быстрый", freq: 140, endFreq: 80, dur: 0.35, flutter: 28, type: "sawtooth" },
-      { emoji: "🐶", name: "Пёсель", desc: "С хрипотцой", freq: 110, endFreq: 55, dur: 0.55, flutter: 22, type: "sawtooth" },
-      { emoji: "🐘", name: "Слон", desc: "Мощный турбо-бас", freq: 65, endFreq: 28, dur: 1.1, flutter: 14, type: "sawtooth" },
-      { emoji: "🐹", name: "Хомячок", desc: "Микро-писк", freq: 380, endFreq: 240, dur: 0.22, flutter: 45, type: "triangle" },
-      { emoji: "🐷", name: "Хрюшка", desc: "Хрюкающий залп", freq: 125, endFreq: 95, dur: 0.65, flutter: 32, type: "sawtooth" },
-      { emoji: "🦛", name: "Бегемот", desc: "Тяжёлая артиллерия", freq: 55, endFreq: 25, dur: 1.25, flutter: 12, type: "square" },
-      { emoji: "🦫", name: "Капибара", desc: "На полном чилле", freq: 95, endFreq: 65, dur: 0.8, flutter: 18, type: "sawtooth" },
-      { emoji: "🐭", name: "Мышка", desc: "Ультразвуковой пук", freq: 440, endFreq: 310, dur: 0.18, flutter: 50, type: "sine" },
-      { emoji: "🐻", name: "Медведь", desc: "Лесной раскат", freq: 72, endFreq: 35, dur: 0.95, flutter: 16, type: "sawtooth" },
-      { emoji: "🐸", name: "Лягушка", desc: "Болотный бульк", freq: 170, endFreq: 110, dur: 0.4, flutter: 36, type: "square" },
-      { emoji: "🐴", name: "Лошадка", desc: "Фыркающий дрифт", freq: 130, endFreq: 50, dur: 0.85, flutter: 38, type: "sawtooth" },
-      { emoji: "🦖", name: "Динозавр", desc: "Доисторический гром", freq: 50, endFreq: 22, dur: 1.4, flutter: 15, type: "sawtooth" },
-      { emoji: "🐒", name: "Обезьянка", desc: "Хихикающий пук", freq: 210, endFreq: 130, dur: 0.45, flutter: 40, type: "triangle" },
-      { emoji: "🐧", name: "Пингвин", desc: "Ледяной хлопок", freq: 260, endFreq: 150, dur: 0.28, flutter: 42, type: "square" },
-      { emoji: "🦄", name: "Единорог", desc: "Радужный блеск ✨", freq: 320, endFreq: 480, dur: 0.5, flutter: 30, type: "sine" }
-    ];
 
+  <script>
     let audioCtx = null;
 
-    function playFartSound(animal) {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+    function createRealisticFart(cfg) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime + (cfg.delay || 0);
+      const dur = cfg.dur;
+
+      // 1. Импульсный генератор "шлепков" (реалистичная вибрация тканей)
+      const bufferSize = Math.floor(audioCtx.sampleRate * dur);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      let phase = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / audioCtx.sampleRate;
+        const progress = t / dur;
+        // Частота вибрации меняется по кривой животного
+        const currentHz = cfg.startHz + (cfg.endHz - cfg.startHz) * Math.pow(progress, cfg.curve || 1)
+                          + Math.sin(t * cfg.wobbleSpeed) * cfg.wobbleDepth;
+        phase += currentHz / audioCtx.sampleRate;
+        if (phase >= 1) phase -= 1;
+
+        // Резкий импульс + немного шума воздуха
+        const pulse = Math.pow(1 - phase, cfg.sharpness || 3) * 2 - 1;
+        const air = (Math.random() * 2 - 1) * (cfg.air || 0.25);
+        // Эффект "пузырьков/бульканья" для некоторых животных
+        const bubble = cfg.bubble ? (Math.sin(t * cfg.bubble) > 0 ? 1 : 0.2) : 1;
+        data[i] = (pulse + air) * bubble;
       }
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const lfo = audioCtx.createOscillator();
-      const lfoGain = audioCtx.createGain();
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+
+      // 2. Резонансный фильтр (формирует тембр и "влажность")
       const filter = audioCtx.createBiquadFilter();
-      const mainGain = audioCtx.createGain();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(cfg.filterStart, now);
+      filter.frequency.exponentialRampToValueAtTime(cfg.filterEnd, now + dur);
+      filter.Q.value = cfg.q || 2.5;
 
-      osc.type = animal.type;
-      osc.frequency.setValueAtTime(animal.freq, now);
-      osc.frequency.exponentialRampToValueAtTime(animal.endFreq, now + animal.dur);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(cfg.vol || 0.85, now + 0.02);
+      gain.gain.setValueAtTime(cfg.vol || 0.85, now + dur * 0.75);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-      lfo.type = 'sine';
-      lfo.frequency.setValueAtTime(animal.flutter, now);
-      lfoGain.gain.setValueAtTime(animal.freq * 0.45, now);
-
-      lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(animal.freq * 4, now);
-
-      mainGain.gain.setValueAtTime(0.01, now);
-      mainGain.gain.linearRampToValueAtTime(0.65, now + 0.04);
-      mainGain.gain.exponentialRampToValueAtTime(0.001, now + animal.dur);
-
-      osc.connect(filter);
-      filter.connect(mainGain);
-      mainGain.connect(audioCtx.destination);
-
-      osc.start(now);
-      lfo.start(now);
-      osc.stop(now + animal.dur + 0.05);
-      lfo.stop(now + animal.dur + 0.05);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      source.start(now);
     }
+    const animals = [
+      {
+        emoji: "🐱", name: "Котик", desc: "Резкий «прт-мяу»",
+        layers: [
+          { startHz: 110, endHz: 240, dur: 0.22, filterStart: 420, filterEnd: 850, q: 3.5, sharpness: 4, air: 0.2, wobbleSpeed: 60, wobbleDepth: 15, vol: 0.9 }
+        ]
+      },
+      {
+        emoji: "🐶", name: "Пёсель", desc: "Двойной с хрипотцой",
+        layers: [
+          { startHz: 75, endHz: 45, dur: 0.35, filterStart: 280, filterEnd: 180, q: 2.2, sharpness: 3, air: 0.35, wobbleSpeed: 35, wobbleDepth: 12 },
+          { delay: 0.38, startHz: 60, endHz: 35, dur: 0.22, filterStart: 240, filterEnd: 140, q: 2.0, sharpness: 3, air: 0.4, wobbleSpeed: 25, wobbleDepth: 8 }
+        ]
+      },
+      {
+        emoji: "🐘", name: "Слон", desc: "Мощный турбо-гром",
+        layers: [
+          { startHz: 48, endHz: 18, dur: 1.35, filterStart: 220, filterEnd: 95, q: 1.8, sharpness: 2.5, air: 0.45, wobbleSpeed: 18, wobbleDepth: 10, vol: 1.0 }
+        ]
+      },
+      {
+        emoji: "🐹", name: "Хомячок", desc: "Крошечный пиу-пук",
+        layers: [
+          { startHz: 340, endHz: 520, dur: 0.14, filterStart: 900, filterEnd: 1400, q: 5.0, sharpness: 5, air: 0.15, wobbleSpeed: 90, wobbleDepth: 25, vol: 0.85 }
+        ]
+      },
+      {
+        emoji: "🐷", name: "Хрюшка", desc: "Хрюкающая очередь",
+        layers: [
+          { startHz: 95, endHz: 130, dur: 0.25, filterStart: 350, filterEnd: 500, q: 3.0, sharpness: 4, air: 0.25, bubble: 75, wobbleSpeed: 40, wobbleDepth: 20 },
+          { delay: 0.28, startHz: 85, endHz: 55, dur: 0.35, filterStart: 320, filterEnd: 200, q: 2.5, sharpness: 3.5, air: 0.3, bubble: 60, wobbleSpeed: 30, wobbleDepth: 15 }
+        ]
+      },
+      {
+        emoji: "🦛", name: "Бегемот", desc: "Подводный бульк-бас",
+        layers: [
+          { startHz: 42, endHz: 22, dur: 1.2, filterStart: 190, filterEnd: 110, q: 2.8, sharpness: 2.5, air: 0.3, bubble: 42, wobbleSpeed: 15, wobbleDepth: 9, vol: 1.0 }
+        ]
+      },
+      {
+        emoji: "🦫", name: "Капибара", desc: "Долгий чилловый",
+        layers: [
+          { startHz: 68, endHz: 52, dur: 0.95, filterStart: 260, filterEnd: 210, q: 2.0, sharpness: 3, air: 0.2, wobbleSpeed: 12, wobbleDepth: 5, vol: 0.85 }
+        ]
+      },
+      {
+        emoji: "🐭", name: "Мышка", desc: "Тонкий свистящий",
+        layers: [
+          { startHz: 480, endHz: 290, dur: 0.19, filterStart: 1300, filterEnd: 850, q: 6.0, sharpness: 6, air: 0.1, wobbleSpeed: 110, wobbleDepth: 30, vol: 0.8 }
+        ]
+      },
+      {
+        emoji: "🐻", name: "Медведь", desc: "Глухой лесной раскат",
+        layers: [
+          { startHz: 55, endHz: 28, dur: 0.85, filterStart: 210, filterEnd: 120, q: 1.6, sharpness: 2.8, air: 0.5, wobbleSpeed: 22, wobbleDepth: 11, vol: 0.95 }
+        ]
+      },
+      {
+        emoji: "🐸", name: "Лягушка", desc: "Болотный пузырь",
+        layers: [
+          { startHz: 140, endHz: 90, dur: 0.45, filterStart: 550, filterEnd: 320, q: 4.2, sharpness: 4, air: 0.15, bubble: 95, wobbleSpeed: 45, wobbleDepth: 22 }
+        ]
+      },
+      {
+        emoji: "🐴", name: "Лошадка", desc: "Фыркающий дрифт",
+        layers: [
+          { startHz: 115, endHz: 38, dur: 0.9, filterStart: 480, filterEnd: 160, q: 2.4, sharpness: 3.5, air: 0.55, wobbleSpeed: 52, wobbleDepth: 28, vol: 0.95 }
+        ]
+      },
+      {
+        emoji: "🦖", name: "Динозавр", desc: "Тройной мега-залп",
+        layers: [
+          { startHz: 52, endHz: 30, dur: 0.45, filterStart: 230, filterEnd: 130, q: 2.0, sharpness: 3, air: 0.4, wobbleSpeed: 20, wobbleDepth: 10 },
+          { delay: 0.48, startHz: 46, endHz: 26, dur: 0.45, filterStart: 210, filterEnd: 120, q: 2.0, sharpness: 3, air: 0.4, wobbleSpeed: 18, wobbleDepth: 10 },
+          { delay: 0.96, startHz: 40, endHz: 16, dur: 0.75, filterStart: 190, filterEnd: 85, q: 1.8, sharpness: 2.5, air: 0.5, wobbleSpeed: 14, wobbleDepth: 12, vol: 1.0 }
+        ]
+      },
+      {
+        emoji: "🐒", name: "Обезьянка", desc: "Пулемётная дробь",
+        layers: [
+          { startHz: 190, endHz: 150, dur: 0.12, filterStart: 650, filterEnd: 500, q: 3.5, sharpness: 4, air: 0.2, wobbleSpeed: 70, wobbleDepth: 15 },
+          { delay: 0.14, startHz: 210, endHz: 160, dur: 0.12, filterStart: 700, filterEnd: 520, q: 3.5, sharpness: 4, air: 0.2, wobbleSpeed: 75, wobbleDepth: 15 },
+          { delay: 0.28, startHz: 175, endHz: 110, dur: 0.25, filterStart: 600, filterEnd: 380, q: 3.0, sharpness: 4, air: 0.25, wobbleSpeed: 65, wobbleDepth: 20 }
+        ]
+      },
+      {
+        emoji: "🐧", name: "Пингвин", desc: "Скользкий хлопок",
+        layers: [
+          { startHz: 220, endHz: 95, dur: 0.3, filterStart: 750, filterEnd: 310, q: 3.8, sharpness: 4.5, air: 0.3, wobbleSpeed: 55, wobbleDepth: 18 }
+        ]
+      },
+      {
+        emoji: "🦄", name: "Единорог", desc: "Волшебный перелив ✨",
+        layers: [
+          { startHz: 280, endHz: 620, dur: 0.55, filterStart: 800, filterEnd: 1800, q: 5.5, sharpness: 5, air: 0.15, wobbleSpeed: 85, wobbleDepth: 45, vol: 0.85 }
+        ]
+      }
+    ];
 
     function spawnCloud(x, y, isUnicorn) {
       const cloud = document.createElement('div');
@@ -182,7 +272,7 @@
       `;
 
       card.addEventListener('click', (e) => {
-        playFartSound(animal);
+        animal.layers.forEach(layer => createRealisticFart(layer));
         card.classList.remove('playing');
         void card.offsetWidth;
         card.classList.add('playing');
