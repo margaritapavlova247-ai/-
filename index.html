@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Супер-тест для Алисы 💖</title>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
       background: linear-gradient(135deg, #ffd1e6 0%, #fff0f6 50%, #ffc2dd 100%);
       min-height: 100vh;
@@ -30,8 +29,7 @@
       to { transform: translateY(105vh) rotate(360deg); }
     }
     .card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.95);
       border: 3px solid #ffadd0;
       border-radius: 32px;
       box-shadow: 0 18px 40px rgba(255, 92, 157, 0.25);
@@ -52,8 +50,8 @@
       border-radius: 20px;
       margin-bottom: 14px;
     }
-    h1 { color: #d63377; font-size: 27px; font-weight: 900; margin-bottom: 12px; }
-    h2 { color: #b82964; font-size: 19px; font-weight: 800; margin-bottom: 20px; line-height: 1.4; }
+    h1 { color: #d63377; font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+    h2 { color: #b82964; font-size: 19px; font-weight: 700; margin-bottom: 20px; line-height: 1.4; }
     p { font-size: 16px; line-height: 1.5; margin-bottom: 20px; color: #734b5a; font-weight: 600; }
     .btn {
       background: linear-gradient(135deg, #ff7eb3 0%, #ff4791 100%);
@@ -65,11 +63,11 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(255, 71, 145, 0.35);
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s;
       width: 100%;
       margin-top: 8px;
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(255, 71, 145, 0.45); }
+    .btn:hover { transform: translateY(-2px); }
     .btn-secondary {
       background: #fff0f6; color: #d63377; border: 2px solid #ffb3d1; box-shadow: none;
     }
@@ -86,8 +84,8 @@
       transition: all 0.2s;
       text-align: left;
     }
-    .option-btn:hover { background: #ffe3ef; border-color: #ff7eb3; transform: scale(1.01); }
-    .option-btn.correct { background: #d4f7dc; border-color: #52c46b; color: #1e6b30; transform: scale(1.02); }
+    .option-btn:hover { background: #ffe3ef; border-color: #ff7eb3; }
+    .option-btn.correct { background: #d4f7dc; border-color: #52c46b; color: #1e6b30; }
     .option-btn.wrong { background: #ffd6de; border-color: #ff5c7c; color: #9e1c36; animation: shake 0.35s; }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -102,7 +100,7 @@
       width: 125px; height: 125px; border-radius: 50%;
       background: linear-gradient(135deg, #ff85b8, #ff4791);
       color: white; display: flex; justify-content: center; align-items: center;
-      font-size: 34px; font-weight: 900; margin: 12px auto 18px;
+      font-size: 34px; font-weight: 800; margin: 12px auto 18px;
       box-shadow: 0 10px 25px rgba(255, 71, 145, 0.4);
     }
     .coupon-box {
@@ -116,7 +114,6 @@
       background: linear-gradient(135deg, #52c46b, #2fa849);
       color: white; border: none; border-radius: 20px; padding: 14px 36px;
       font-size: 18px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(47, 168, 73, 0.35);
     }
     .btn-no {
       background: #ff5c7c; color: white; border: none; border-radius: 20px;
@@ -176,9 +173,8 @@
       <button class="btn" onclick="restartQuiz()">Пройти тест ещё раз 🔄</button>
     </div>
   </div>
-  <script src="https://jsdelivr.net"></script>
+
   <script>
-    // Создаём падающие сердечки на фоне
     const heartsBg = document.getElementById('hearts-bg');
     const symbols = ['💖', '🌸', '✨', '💕', '🎀'];
     for (let i = 0; i < 18; i++) {
@@ -189,6 +185,27 @@
       drop.style.animationDuration = (Math.random() * 4 + 4) + 's';
       drop.style.animationDelay = (Math.random() * 5) + 's';
       heartsBg.appendChild(drop);
+    }
+
+    function launchSalute() {
+      const saluteIcons = ['🎉', '💖', '✨', '🌸', '🥂', '💕'];
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.innerText = saluteIcons[Math.floor(Math.random() * saluteIcons.length)];
+        p.style.position = 'fixed';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = '-20px';
+        p.style.fontSize = (Math.random() * 16 + 18) + 'px';
+        p.style.zIndex = '9999';
+        p.style.pointerEvents = 'none';
+        p.style.transition = 'transform 2.2s ease-out, opacity 2.2s ease-out';
+        document.body.appendChild(p);
+        setTimeout(() => {
+          p.style.transform = `translateY(${window.innerHeight + 50}px) rotate(${Math.random() * 720}deg)`;
+          p.style.opacity = '0';
+        }, 30);
+        setTimeout(() => p.remove(), 2300);
+      }
     }
 
     const questions = [
@@ -295,10 +312,7 @@
 
       const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
       document.getElementById('prize-box').innerText = `🎁 Твой секретный приз: ${randomPrize}`;
-
-      if (typeof confetti === 'function') {
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-      }
+      launchSalute();
     }
 
     function copyResult() {
@@ -328,9 +342,7 @@
       document.getElementById('final-question-screen').classList.add('hidden');
       document.getElementById('no-btn').style.display = 'none';
       document.getElementById('love-screen').classList.remove('hidden');
-      if (typeof confetti === 'function') {
-        confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 } });
-      }
+      launchSalute();
     }
 
     function restartQuiz() {
